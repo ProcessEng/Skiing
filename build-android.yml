@@ -1,0 +1,43 @@
+name: Build Gipfelsturm Android tilt-test APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Gipfelsturm-Android-Tilt-Test.zip"
+      - ".github/workflows/build-android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project ZIP
+        run: |
+          unzip -o Gipfelsturm-Android-Tilt-Test.zip -d project
+          echo "PROJECT_DIR=project/Gipfelsturm-Android-Tilt-Test" >> "$GITHUB_ENV"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gipfelsturm-tilt-test-apk
+          path: project/Gipfelsturm-Android-Tilt-Test/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
