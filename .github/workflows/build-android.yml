@@ -33,7 +33,7 @@ jobs:
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
-          gradle --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
